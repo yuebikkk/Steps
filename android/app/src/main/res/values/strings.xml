@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">跬步</string>
+    <string name="title_activity_main">跬步</string>
+    <string name="package_name">com.yuebi.kuibu</string>
+    <string name="custom_url_scheme">com.yuebi.kuibu</string>
+</resources>

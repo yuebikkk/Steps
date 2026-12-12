@@ -1,0 +1,1016 @@
+@import "tailwindcss";
+
+/* 旧 WebView（Chrome 110 及以下）不认 oklch，Tailwind 默认的 oklch 色板会整片失效：
+   按钮底色变透明、文字退回纯白。这里把用到的色号钉成 hex。 */
+@theme {
+  --color-white: #ffffff;
+
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  --color-sky-200: #bae6fd;
+  --color-sky-300: #7dd3fc;
+  --color-sky-400: #38bdf8;
+  --color-sky-500: #0ea5e9;
+
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+
+  --color-violet-200: #ddd6fe;
+  --color-violet-300: #c4b5fd;
+  --color-violet-400: #a78bfa;
+  --color-violet-500: #8b5cf6;
+
+  --color-rose-300: #fda4af;
+}
+
+:root {
+  color-scheme: dark;
+  --app-bg: #020617;
+  --mascot-shadow: #020617;
+
+  --phase-p1: #3b82f6;
+  --phase-p2: #06b6d4;
+  --phase-p3: #8b5cf6;
+  --phase-p4: #f59e0b;
+  --phase-p5: #ec4899;
+  --phase-exam: #eab308;
+  --phase-default: #64748b;
+
+  --phase-p1-soft: rgba(59, 130, 246, 0.14);
+  --phase-p2-soft: rgba(6, 182, 212, 0.14);
+  --phase-p3-soft: rgba(139, 92, 246, 0.14);
+  --phase-p4-soft: rgba(245, 158, 11, 0.14);
+  --phase-p5-soft: rgba(236, 72, 153, 0.14);
+  --phase-exam-soft: rgba(234, 179, 8, 0.14);
+  --phase-default-soft: rgba(100, 116, 139, 0.14);
+
+  --diff-easy: #22c55e;
+  --diff-mid: #f59e0b;
+  --diff-hard: #ef4444;
+  --diff-none: #64748b;
+
+  --diff-easy-soft: rgba(34, 197, 94, 0.14);
+  --diff-mid-soft: rgba(245, 158, 11, 0.14);
+  --diff-hard-soft: rgba(239, 68, 68, 0.14);
+  --diff-none-soft: rgba(100, 116, 139, 0.14);
+}
+
+/* 浅色主题：直接改写 Tailwind 的色板变量，组件类名不用动。
+   950/900/800 是背景层，100~400 是文字层，两边对调；
+   彩色按钮底（sky-500 等）保持不变，按钮上的字用固定深色。 */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --app-bg: #f1f5f9;
+  --mascot-shadow: #94a3b8;
+
+  --color-white: #0f172a;
+  --color-slate-950: #f1f5f9;
+  --color-slate-900: #ffffff;
+  --color-slate-800: #e2e8f0;
+  --color-slate-700: #cbd5e1;
+  --color-slate-600: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-400: #475569;
+  --color-slate-300: #334155;
+  --color-slate-200: #1e293b;
+  --color-slate-100: #0f172a;
+
+  --color-sky-200: #075985;
+  --color-sky-300: #0369a1;
+  --color-emerald-300: #047857;
+  --color-amber-200: #b45309;
+  --color-amber-300: #b45309;
+  --color-violet-200: #5b21b6;
+  --color-violet-300: #6d28d9;
+  --color-rose-300: #be123c;
+
+  --phase-p1: #2563eb;
+  --phase-p2: #0891b2;
+  --phase-p3: #7c3aed;
+  --phase-p4: #d97706;
+  --phase-p5: #db2777;
+  --phase-exam: #ca8a04;
+  --phase-default: #475569;
+
+  --phase-p1-soft: rgba(37, 99, 235, 0.12);
+  --phase-p2-soft: rgba(8, 145, 178, 0.12);
+  --phase-p3-soft: rgba(124, 58, 237, 0.12);
+  --phase-p4-soft: rgba(217, 119, 6, 0.12);
+  --phase-p5-soft: rgba(219, 39, 119, 0.12);
+  --phase-exam-soft: rgba(202, 138, 4, 0.12);
+  --phase-default-soft: rgba(71, 85, 105, 0.12);
+
+  --diff-easy: #15803d;
+  --diff-mid: #b45309;
+  --diff-hard: #b91c1c;
+  --diff-none: #475569;
+
+  --diff-easy-soft: rgba(21, 128, 61, 0.12);
+  --diff-mid-soft: rgba(180, 83, 9, 0.12);
+  --diff-hard-soft: rgba(185, 28, 28, 0.12);
+  --diff-none-soft: rgba(71, 85, 105, 0.12);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+/* 带透明度的工具类（bg-slate-900/80 等）Tailwind 会先写死一个 hex 兜底，
+   旧 WebView 走兜底、不认 color-mix，改 --color-* 变量对它们无效。
+   这里把浅色下需要翻面的中性色逐条覆盖；彩色 tint 不随主题变，不用管。 */
+:root[data-theme='light'] .bg-slate-900\/80 {
+  background-color: rgba(255, 255, 255, 0.8);
+}
+
+:root[data-theme='light'] .bg-slate-900\/60 {
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+:root[data-theme='light'] .bg-slate-900\/50 {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+:root[data-theme='light'] .bg-slate-900\/40 {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+:root[data-theme='light'] .bg-slate-950\/95 {
+  background-color: rgba(241, 245, 249, 0.95);
+}
+
+:root[data-theme='light'] .bg-slate-950\/60 {
+  background-color: rgba(241, 245, 249, 0.6);
+}
+
+:root[data-theme='light'] .bg-slate-950\/50 {
+  background-color: rgba(241, 245, 249, 0.5);
+}
+
+:root[data-theme='light'] .bg-slate-950\/40 {
+  background-color: rgba(241, 245, 249, 0.4);
+}
+
+:root[data-theme='light'] .bg-slate-800\/70 {
+  background-color: rgba(226, 232, 240, 0.7);
+}
+
+:root[data-theme='light'] .bg-slate-800\/60 {
+  background-color: rgba(226, 232, 240, 0.6);
+}
+
+:root[data-theme='light'] .ring-white\/5 {
+  --tw-ring-color: rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme='light'] .border-white\/5 {
+  border-color: rgba(15, 23, 42, 0.06);
+}
+
+:root[data-theme='light'] .text-violet-300\/80 {
+  color: rgba(109, 40, 217, 0.8);
+}
+
+:root[data-theme='light'] .text-emerald-300\/80 {
+  color: rgba(4, 120, 87, 0.8);
+}
+
+:root[data-theme='light'] .text-amber-200\/80 {
+  color: rgba(180, 83, 9, 0.8);
+}
+
+:root[data-theme='light'] .text-amber-200\/70 {
+  color: rgba(180, 83, 9, 0.7);
+}
+
+:root[data-theme='light'] .text-amber-200\/60 {
+  color: rgba(180, 83, 9, 0.6);
+}
+
+body {
+  margin: 0;
+  background-color: var(--app-bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-top {
+  padding-top: calc(1rem + env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 小步：原地踏步的小家伙。位移/形变/脚/芽/眼睛分层，各自独立动画，
+   避免一个 transform 被多条动画互相覆盖。 */
+
+.mascot-hop,
+.mascot-squash,
+.mascot-foot,
+.mascot-sprout,
+.mascot-eyes,
+.mascot-look,
+.mascot-shadow,
+.mascot-arm,
+.mascot-spark,
+.mascot-z {
+  transform-box: fill-box;
+}
+
+.mascot-hop {
+  transform-origin: center bottom;
+}
+
+.mascot-squash {
+  transform-origin: center bottom;
+}
+
+.mascot-foot {
+  transform-origin: center bottom;
+}
+
+.mascot-sprout {
+  transform-origin: center bottom;
+  animation: mascot-sway 3.4s ease-in-out infinite;
+}
+
+.mascot-eyes {
+  transform-origin: center;
+}
+
+.mascot-look {
+  transform-origin: center;
+}
+
+.mascot-shadow {
+  transform-origin: center;
+}
+
+.mascot-arm {
+  transform-origin: center bottom;
+}
+
+/* --- 待机：轻轻浮动 + 呼吸形变 + 两只脚交替踏步 --- */
+
+.mascot-idle .mascot-hop {
+  animation: mascot-bob 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.mascot-idle .mascot-squash {
+  animation: mascot-breathe 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.mascot-idle .mascot-foot-l {
+  animation: mascot-step 2.4s ease-in-out infinite;
+}
+
+.mascot-idle .mascot-foot-r {
+  animation: mascot-step 2.4s ease-in-out infinite;
+  animation-delay: -1.2s;
+}
+
+.mascot-idle .mascot-eyes {
+  animation: mascot-blink 6.5s ease-in-out infinite;
+}
+
+.mascot-idle .mascot-look {
+  animation: mascot-look 9s ease-in-out infinite;
+}
+
+.mascot-idle .mascot-shadow {
+  animation: mascot-shadow-bob 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* --- 已打卡：蓄力下蹲 → 跳起 → 落地回弹，星星错开闪 --- */
+
+.mascot-happy .mascot-hop {
+  animation: mascot-hop 1.9s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.mascot-happy .mascot-shadow {
+  animation: mascot-shadow-hop 1.9s cubic-bezier(0.34, 1.4, 0.64, 1) infinite;
+}
+
+.mascot-happy .mascot-foot {
+  transform: translateY(-2px);
+}
+
+.mascot-happy .mascot-sprout {
+  animation: mascot-sway 1.1s ease-in-out infinite;
+}
+
+.mascot-happy .mascot-arm-l {
+  animation: mascot-wave-l 0.9s ease-in-out infinite;
+}
+
+.mascot-happy .mascot-arm-r {
+  animation: mascot-wave-r 0.9s ease-in-out infinite;
+  animation-delay: -0.45s;
+}
+
+.mascot-happy .mascot-spark {
+  animation: mascot-twinkle 1.5s ease-in-out infinite;
+}
+
+.mascot-happy .mascot-spark-2 {
+  animation-delay: -0.5s;
+}
+
+.mascot-happy .mascot-spark-3 {
+  animation-delay: -1s;
+}
+
+/* --- 欠账：慢呼吸、眼皮耷拉、z 一个接一个飘 --- */
+
+.mascot-sleepy .mascot-hop {
+  animation: mascot-snooze 4.2s ease-in-out infinite;
+}
+
+.mascot-sleepy .mascot-squash {
+  animation: mascot-breathe-slow 4.2s ease-in-out infinite;
+}
+
+.mascot-sleepy .mascot-shadow {
+  animation: mascot-shadow-bob 4.2s ease-in-out infinite;
+}
+
+.mascot-sleepy .mascot-sprout {
+  animation: mascot-sway 5.6s ease-in-out infinite;
+}
+
+.mascot-sleepy .mascot-z {
+  animation: mascot-zzz 3.2s ease-in-out infinite;
+}
+
+.mascot-sleepy .mascot-z-2 {
+  animation-delay: -1.1s;
+}
+
+.mascot-sleepy .mascot-z-3 {
+  animation-delay: -2.2s;
+}
+
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes mascot-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  45% {
+    transform: scale(0.985, 1.03);
+  }
+  72% {
+    transform: scale(1.015, 0.985);
+  }
+}
+
+@keyframes mascot-breathe-slow {
+  0%,
+  100% {
+    transform: scale(1.01, 0.99);
+  }
+  50% {
+    transform: scale(0.99, 1.02);
+  }
+}
+
+@keyframes mascot-step {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  22% {
+    transform: translateY(-3.5px) rotate(-7deg);
+  }
+  38% {
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes mascot-sway {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes mascot-blink {
+  0%,
+  88%,
+  100% {
+    transform: scaleY(1);
+  }
+  91% {
+    transform: scaleY(0.08);
+  }
+  94% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes mascot-look {
+  0%,
+  38%,
+  100% {
+    transform: translateX(0);
+  }
+  50%,
+  70% {
+    transform: translateX(2.2px);
+  }
+  82% {
+    transform: translateX(-1.6px);
+  }
+}
+
+@keyframes mascot-shadow-bob {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleX(0.88);
+    opacity: 0.34;
+  }
+}
+
+@keyframes mascot-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  14% {
+    transform: translateY(1.5px) scale(1.07, 0.9);
+  }
+  40% {
+    transform: translateY(-9px) scale(0.94, 1.08);
+  }
+  62% {
+    transform: translateY(0) scale(1.06, 0.93);
+  }
+  78% {
+    transform: translateY(-2.5px) scale(0.98, 1.03);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes mascot-shadow-hop {
+  0%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.5;
+  }
+  14% {
+    transform: scaleX(1.08);
+    opacity: 0.55;
+  }
+  40% {
+    transform: scaleX(0.7);
+    opacity: 0.24;
+  }
+  62% {
+    transform: scaleX(1.1);
+    opacity: 0.55;
+  }
+}
+
+@keyframes mascot-wave-l {
+  0%,
+  100% {
+    transform: rotate(6deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes mascot-wave-r {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes mascot-twinkle {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: scale(0.6) rotate(-25deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(20deg);
+  }
+}
+
+@keyframes mascot-snooze {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(1.5px) rotate(-2deg);
+  }
+}
+
+@keyframes mascot-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.7);
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -12px) scale(1.1);
+  }
+}
+
+/* --- 奖杯：升起落定后轻轻漂浮，杯身扫一道光，星星和碎金错开闪 --- */
+.trophy-lift,
+.trophy-glow,
+.trophy-shadow,
+.trophy-shine,
+.trophy-star,
+.trophy-spark,
+.fw-ring,
+.fw-flash,
+.fw-embers {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.trophy-lift {
+  animation:
+    trophy-pop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) both,
+    trophy-float 2.8s ease-in-out 0.7s infinite;
+}
+
+.trophy-glow {
+  animation: trophy-glow 2.8s ease-in-out infinite;
+}
+
+.trophy-shadow {
+  animation: trophy-shadow 2.8s ease-in-out 0.7s infinite;
+}
+
+.trophy-shine {
+  animation: trophy-shine 2.8s ease-in-out 0.9s infinite;
+}
+
+.trophy-star {
+  animation: trophy-star 2.8s ease-in-out infinite;
+}
+
+.trophy-spark {
+  animation: trophy-twinkle 1.6s ease-in-out infinite;
+}
+
+.trophy-spark-2 {
+  animation-delay: -0.5s;
+}
+
+.trophy-spark-3 {
+  animation-delay: -1s;
+}
+
+@keyframes trophy-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes trophy-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes trophy-glow {
+  0%,
+  100% {
+    opacity: 0.1;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes trophy-shadow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(0.88);
+    opacity: 0.34;
+  }
+}
+
+@keyframes trophy-shine {
+  0%,
+  55% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  62% {
+    opacity: 0.55;
+  }
+  85%,
+  100% {
+    transform: translateX(92px);
+    opacity: 0;
+  }
+}
+
+@keyframes trophy-star {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.18) rotate(20deg);
+    opacity: 1;
+  }
+}
+
+@keyframes trophy-twinkle {
+  0%,
+  100% {
+    transform: scale(0.4) rotate(0deg);
+    opacity: 0.2;
+  }
+  50% {
+    transform: scale(1.1) rotate(45deg);
+    opacity: 1;
+  }
+}
+
+/* --- 烟花：三发轮流炸开，光环扩散、闪光收束、余烬下落 --- */
+.fw-ring {
+  animation: fw-burst 2.4s ease-out infinite;
+}
+
+.fw-flash {
+  animation: fw-flash 2.4s ease-out infinite;
+}
+
+.fw-embers {
+  animation: fw-embers 2.4s ease-in infinite;
+}
+
+@keyframes fw-burst {
+  0% {
+    transform: scale(0.15);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  38% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  62%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes fw-flash {
+  0%,
+  3% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1.6);
+    opacity: 1;
+  }
+  30%,
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+@keyframes fw-embers {
+  0%,
+  34% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  42% {
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+/* --- 打卡成功的全屏庆祝，播完自动卸载 --- */
+.burst-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+  animation: burst-fade 1.9s ease-out forwards;
+}
+
+.burst-spot {
+  position: absolute;
+  animation: burst-pop 1.5s ease-out both;
+}
+
+.burst-ring {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 150px;
+  height: 150px;
+  margin: -75px 0 0 -75px;
+  border-radius: 9999px;
+  border: 2px solid #fbbf24;
+  animation: burst-ring 1.1s ease-out both;
+}
+
+.burst-trophy {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  animation: burst-trophy 1.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.burst-confetti i {
+  position: absolute;
+  top: -14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: burst-fall 1.7s ease-in both;
+}
+
+@keyframes burst-fade {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes burst-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes burst-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes burst-trophy {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  32% {
+    opacity: 1;
+    transform: translate(-50%, -54%) scale(1.12);
+  }
+  60% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -58%) scale(1.04);
+  }
+}
+
+@keyframes burst-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(105vh) rotate(540deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-hop,
+  .mascot-squash,
+  .mascot-foot,
+  .mascot-sprout,
+  .mascot-eyes,
+  .mascot-look,
+  .mascot-shadow,
+  .mascot-arm,
+  .mascot-spark,
+  .mascot-z,
+  .trophy-lift,
+  .trophy-glow,
+  .trophy-shadow,
+  .trophy-shine,
+  .trophy-star,
+  .trophy-spark,
+  .fw-ring,
+  .fw-flash,
+  .fw-embers,
+  .burst-spot,
+  .burst-ring,
+  .burst-trophy,
+  .burst-confetti i {
+    animation: none;
+  }
+}
+
+/* 新手教程：遮罩淡入 + 卡片上浮 */
+.kb-fade {
+  animation: kb-fade 0.24s ease-out both;
+}
+.kb-rise {
+  animation: kb-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes kb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-fade,
+  .kb-rise {
+    animation: none;
+  }
+}
+
+/* 新手教程欢迎页：分镜小动画 */
+.kb-slide-up {
+  animation: kb-slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.kb-pop {
+  animation: kb-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.kb-float {
+  animation: kb-float 3s ease-in-out infinite;
+}
+.kb-twinkle {
+  animation: kb-twinkle 1.8s ease-in-out infinite;
+}
+.kb-dot {
+  animation: kb-dot 1.2s ease-in-out infinite;
+}
+@keyframes kb-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes kb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes kb-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes kb-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+@keyframes kb-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-slide-up,
+  .kb-pop,
+  .kb-float,
+  .kb-twinkle,
+  .kb-dot {
+    animation: none;
+  }
+}

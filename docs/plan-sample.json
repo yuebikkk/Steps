@@ -1,0 +1,187 @@
+{
+  "app": "kuibu-plan",
+  "version": 1,
+  "meta": {
+    "title": "14 天 Python 数据分析入门",
+    "intro": "每天 1 小时，先补语法，再用 pandas 做一遍真实数据，最后交一份小报告。零基础也能跟。",
+    "examDate": "2027-02-14",
+    "examWindow": ""
+  },
+  "phases": [
+    {
+      "name": "第一周 · 语法与工具",
+      "start": "2027-02-01",
+      "end": "2027-02-07",
+      "content": "装好环境，掌握变量、列表、字典、函数，学会用 Jupyter 做笔记",
+      "acceptance": "能独立写出一个读取 CSV 并打印前 10 行的脚本"
+    },
+    {
+      "name": "第二周 · pandas 实战",
+      "start": "2027-02-08",
+      "end": "2027-02-14",
+      "content": "数据清洗、分组聚合、可视化，最后完成一份小报告",
+      "acceptance": "产出一份含 3 张图和 5 条结论的分析报告"
+    }
+  ],
+  "days": [
+    {
+      "date": "2027-02-01",
+      "topic": "装环境与第一个脚本",
+      "goal": "跑通 hello world，认识 Jupyter 单元格",
+      "items": [
+        { "title": "安装 Python 与 VS Code，跑通 hello world", "kind": "task" },
+        { "title": "看完官方教程「An Informal Introduction」", "kind": "task" },
+        { "title": "新建一个 Jupyter 笔记本，写下今天的三行收获", "kind": "task", "optional": true }
+      ]
+    },
+    {
+      "date": "2027-02-02",
+      "topic": "变量、类型与运算",
+      "goal": "分清 int / float / str / bool，会做类型转换",
+      "items": [
+        { "title": "读教程第 3 章并手敲全部示例", "kind": "task" },
+        { "title": "练习：温度换算器", "kind": "problem", "problemId": "py-01" },
+        { "title": "练习：购物小票计算", "kind": "problem", "problemId": "py-02" }
+      ]
+    },
+    {
+      "date": "2027-02-03",
+      "topic": "列表与字典",
+      "goal": "会用切片、推导式，会用字典存结构化数据",
+      "items": [
+        { "title": "读教程第 5 章并手敲全部示例", "kind": "task" },
+        { "title": "练习：单词频次统计", "kind": "problem", "problemId": "py-03" },
+        { "title": "练习：通讯录增删查", "kind": "problem", "problemId": "py-04" },
+        { "title": "复盘前两天卡住的地方", "kind": "task", "optional": true }
+      ]
+    },
+    {
+      "date": "2027-02-04",
+      "topic": "条件与循环",
+      "goal": "写得出带判断的循环，知道什么时候该用 while",
+      "items": [
+        { "title": "读教程第 4.1-4.4 节", "kind": "task" },
+        { "title": "练习：猜数字游戏", "kind": "problem", "problemId": "py-05" },
+        { "title": "练习：九九乘法表", "kind": "problem", "problemId": "py-06" }
+      ]
+    },
+    {
+      "date": "2027-02-05",
+      "topic": "函数与模块",
+      "goal": "把重复代码抽成函数，理解参数与返回值",
+      "items": [
+        { "title": "读教程第 4.6-4.8 节", "kind": "task" },
+        { "title": "练习：重构前三天的脚本，抽出公共函数", "kind": "problem", "problemId": "py-07" }
+      ]
+    },
+    {
+      "date": "2027-02-06",
+      "topic": "文件读写与 CSV",
+      "goal": "能用标准库读 CSV，处理编码问题",
+      "note": "今天开始接触真实数据，遇到编码报错先查 encoding 参数",
+      "items": [
+        { "title": "读 csv 模块文档", "kind": "task" },
+        { "title": "练习：读取 sales.csv 并打印前 10 行", "kind": "problem", "problemId": "py-08" }
+      ]
+    },
+    {
+      "date": "2027-02-07",
+      "topic": "第一周验收",
+      "goal": "不看教程独立完成验收脚本",
+      "items": [
+        { "title": "写验收脚本：读 CSV，统计行数与列名，输出到 txt", "kind": "exam" },
+        { "title": "整理本周笔记", "kind": "task" }
+      ]
+    },
+    {
+      "date": "2027-02-08",
+      "topic": "pandas 入门",
+      "goal": "理解 Series 与 DataFrame 的关系",
+      "items": [
+        { "title": "安装 pandas，读官方 10 minutes to pandas", "kind": "task" },
+        { "title": "练习：用 DataFrame 重做 sales.csv 读取", "kind": "problem", "problemId": "pd-01" }
+      ]
+    },
+    {
+      "date": "2027-02-09",
+      "topic": "选择与过滤",
+      "goal": "熟练 loc / iloc / 布尔索引",
+      "items": [
+        { "title": "读 Selection 章节", "kind": "task" },
+        { "title": "练习：筛出金额前 20 的订单", "kind": "problem", "problemId": "pd-02" }
+      ]
+    },
+    {
+      "date": "2027-02-10",
+      "topic": "缺失值与清洗",
+      "goal": "会查缺失、填充或删除，会去重与改类型",
+      "items": [
+        { "title": "读 Missing Data 章节", "kind": "task" },
+        { "title": "练习：清洗含缺失与重复行的数据", "kind": "problem", "problemId": "pd-03" },
+        { "title": "把今天的清洗步骤写成一个函数", "kind": "task", "optional": true }
+      ]
+    },
+    {
+      "date": "2027-02-11",
+      "topic": "分组聚合",
+      "goal": "掌握 groupby + agg 的组合拳",
+      "items": [
+        { "title": "读 GroupBy 章节", "kind": "task" },
+        { "title": "练习：按月份统计销量与均价", "kind": "problem", "problemId": "pd-04" }
+      ]
+    },
+    {
+      "date": "2027-02-12",
+      "topic": "可视化",
+      "goal": "用 matplotlib 画折线、柱状、散点三种图",
+      "items": [
+        { "title": "读 pandas Plotting 章节", "kind": "task" },
+        { "title": "练习：给昨天的聚合结果画三张图", "kind": "problem", "problemId": "pd-05" }
+      ]
+    },
+    {
+      "date": "2027-02-13",
+      "topic": "写报告",
+      "goal": "把图和数据串成有结论的分析",
+      "items": [
+        { "title": "起草报告：背景、方法、三张图、五条结论", "kind": "task" },
+        { "title": "练习：给报告补一段数据局限性说明", "kind": "task", "optional": true }
+      ]
+    },
+    {
+      "date": "2027-02-14",
+      "topic": "结业验收",
+      "goal": "交出一份能给别人看懂的报告",
+      "items": [
+        { "title": "把报告发给一位朋友，请对方说出三条结论", "kind": "exam" },
+        { "title": "列出接下来一个月想深入的三个方向", "kind": "task" }
+      ]
+    }
+  ],
+  "problems": [
+    { "id": "py-01", "code": "练习 1", "title": "温度换算器：摄氏与华氏互转", "list": "语法", "difficulty": 1, "url": "https://docs.python.org/3/tutorial/" },
+    { "id": "py-02", "code": "练习 2", "title": "购物小票：单价、数量、折扣与总价", "list": "语法", "difficulty": 2 },
+    { "id": "py-03", "code": "练习 3", "title": "单词频次统计", "list": "语法", "difficulty": 3 },
+    { "id": "py-04", "code": "练习 4", "title": "通讯录增删查改", "list": "语法", "difficulty": 3 },
+    { "id": "py-05", "code": "练习 5", "title": "猜数字游戏", "list": "语法", "difficulty": 2 },
+    { "id": "py-06", "code": "练习 6", "title": "九九乘法表", "list": "语法", "difficulty": 1 },
+    { "id": "py-07", "code": "练习 7", "title": "把重复代码重构成函数", "list": "语法", "difficulty": 4 },
+    { "id": "py-08", "code": "练习 8", "title": "用标准库读取 CSV", "list": "语法", "difficulty": 3 },
+    { "id": "pd-01", "code": "实战 1", "title": "用 DataFrame 读取 sales.csv", "list": "pandas", "difficulty": 3 },
+    { "id": "pd-02", "code": "实战 2", "title": "筛出金额前 20 的订单", "list": "pandas", "difficulty": 4 },
+    { "id": "pd-03", "code": "实战 3", "title": "清洗含缺失与重复行的数据", "list": "pandas", "difficulty": 5 },
+    { "id": "pd-04", "code": "实战 4", "title": "按月份统计销量与均价", "list": "pandas", "difficulty": 5 },
+    { "id": "pd-05", "code": "实战 5", "title": "给聚合结果画三张图", "list": "pandas", "difficulty": 4 }
+  ],
+  "templates": [
+    { "id": 1, "name": "列表推导式", "firstLearn": "2027-02-03", "requirement": "看到「遍历 + 过滤 + 变形」能立刻写出推导式，不用先写 for 循环" },
+    { "id": 2, "name": "字典计数套路", "firstLearn": "2027-02-03", "requirement": "能默写出 dict.get(key, 0) + 1 与 Counter 两种写法，并说清各自适用场景" },
+    { "id": 3, "name": "groupby + agg 组合", "firstLearn": "2027-02-11", "requirement": "能独立完成分组后同时求均值、计数、最大值" },
+    { "id": 4, "name": "matplotlib 三件套", "firstLearn": "2027-02-12", "requirement": "会设标题、坐标轴标签、图例，并把图存成 png" }
+  ],
+  "strategy": [
+    { "category": "节奏", "point": "每天只学一小时，但必须动手敲", "action": "看教程 20 分钟，写代码 40 分钟，不追求进度" },
+    { "category": "卡住时", "point": "报错先自己读一遍再搜", "action": "把最后一行报错念出来，定位到出错的变量，再决定要不要搜" },
+    { "category": "复习", "point": "学过的套路要在四天后还写得出来", "action": "用「复习」页按 +2 / +7 / +14 / +28 天打勾" }
+  ]
+}
