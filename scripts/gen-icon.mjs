@@ -6,7 +6,7 @@
 //   android/app/src/main/res/mipmap-*/ic_launcher_foreground.png 自适应图标前景
 //   android/app/src/main/res/mipmap-*/ic_launcher_background.png 自适应图标背景
 //   android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml  自适应图标描述
-// 画面：三级台阶向上，右上方一颗暖色目标点，取「不积跬步，无以至千里」。
+// 画面：一枚脚印（四趾 + 前掌 + 脚跟），自上而下天蓝渐变，取「不积跬步，无以至千里」。
 import { deflateSync } from 'node:zlib'
 import { writeFileSync, mkdirSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -66,18 +66,29 @@ const hex = (s) => [
   parseInt(s.slice(5, 7), 16),
 ]
 
-const BG_TOP = hex('#0f172a')
-const BG_MID = hex('#1e3a5f')
-const BG_LOW = hex('#0b1220')
-const STEPS = [
-  { x0: 200, x1: 384, y0: 690, y1: 830, color: hex('#0ea5e9') },
-  { x0: 420, x1: 604, y0: 550, y1: 830, color: hex('#38bdf8') },
-  { x0: 640, x1: 824, y0: 410, y1: 830, color: hex('#7dd3fc') },
+// 底色：上深下更深的冷静蓝灰，中央一点极淡的冷光托住主体
+const BG_TOP = hex('#16233d')
+const BG_BOT = hex('#080e1b')
+const BG_GLOW = hex('#38bdf8')
+
+// 主体：脚印。四枚脚趾（大趾在左、依次变小）+ 前掌 + 脚跟，居中放置
+const TOES = [
+  { cx: 407, cy: 315, r: 74 },
+  { cx: 504, cy: 282, r: 56 },
+  { cx: 588, cy: 296, r: 45 },
+  { cx: 656, cy: 330, r: 36 },
 ]
-const GOAL = { x: 732, y: 250, r: 52, color: hex('#fbbf24') }
+const PADS = [
+  { x0: 352, x1: 668, y0: 400, y1: 575, radius: 88 }, // 前掌
+  { x0: 412, x1: 612, y0: 632, y1: 772, radius: 86 }, // 脚跟
+]
+const MARK_TOP = 208
+const MARK_BOT = 772
+const SOLE_TOP = hex('#93e0fd')
+const SOLE_BOT = hex('#0ea5e9')
+
 const HALF = 452
 const RADIUS = 208
-const STEP_RADIUS = 30
 
 function rrectSDF(px, py, x0, y0, x1, y1, radius) {
   const cx = (x0 + x1) / 2
@@ -89,14 +100,18 @@ function rrectSDF(px, py, x0, y0, x1, y1, radius) {
   return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - radius
 }
 
+const circleSDF = (px, py, cx, cy, r) => Math.hypot(px - cx, py - cy) - r
+
 function background(px, py) {
-  const t = clamp((px * 0.4 + py * 0.9) / (1024 * 1.3), 0, 1)
-  if (t < 0.6) {
-    const k = t / 0.6
-    return [mix(BG_TOP[0], BG_MID[0], k), mix(BG_TOP[1], BG_MID[1], k), mix(BG_TOP[2], BG_MID[2], k)]
-  }
-  const k = (t - 0.6) / 0.4
-  return [mix(BG_MID[0], BG_LOW[0], k), mix(BG_MID[1], BG_LOW[1], k), mix(BG_MID[2], BG_LOW[2], k)]
+  const t = clamp(py / 1024, 0, 1)
+  let r = mix(BG_TOP[0], BG_BOT[0], t)
+  let g = mix(BG_TOP[1], BG_BOT[1], t)
+  let b = mix(BG_TOP[2], BG_BOT[2], t)
+  const glow = (1 - smooth(0, 520, Math.hypot(px - 512, py - 520))) * 0.14
+  r = mix(r, BG_GLOW[0], glow)
+  g = mix(g, BG_GLOW[1], glow)
+  b = mix(b, BG_GLOW[2], glow)
+  return [r, g, b]
 }
 
 // mode: legacy 圆角方形 | round 圆形 | foreground 透明底前景 | background 满幅渐变
@@ -123,10 +138,6 @@ function render(size, mode) {
         g = bg[1]
         b = bg[2]
         a = 1
-        const glow = 1 - smooth(0, 300, Math.hypot(px - GOAL.x, py - GOAL.y))
-        r = mix(r, GOAL.color[0], glow * 0.2)
-        g = mix(g, GOAL.color[1], glow * 0.2)
-        b = mix(b, GOAL.color[2], glow * 0.2)
       }
 
       if (mode === 'legacy' || mode === 'round') {
@@ -136,23 +147,29 @@ function render(size, mode) {
             : Math.hypot(px - 512, py - 512) - HALF
         a = 1 - smooth(-aa, aa, sdf)
         if (a <= 0) continue
-        if (sdf > -7 && sdf < 0) {
-          const rim = (1 - Math.abs(sdf) / 7) * (1 - py / 1024) * 0.45
+        if (sdf > -6 && sdf < 0) {
+          const rim = (1 - Math.abs(sdf) / 6) * (1 - py / 1024) * 0.28
           r = mix(r, 255, rim)
           g = mix(g, 255, rim)
           b = mix(b, 255, rim)
         }
       }
 
-      for (const step of STEPS) {
-        const sdf = rrectSDF(px, py, step.x0, step.y0, step.x1, step.y1, STEP_RADIUS)
+      // 脚印各部分：脚趾（圆）+ 前掌/脚跟（圆角矩形），共用自上而下的渐变
+      const vt = clamp((py - MARK_TOP) / (MARK_BOT - MARK_TOP), 0, 1)
+      const parts = [
+        ...TOES.map((t) => circleSDF(px, py, t.cx, t.cy, t.r)),
+        ...PADS.map((p) => rrectSDF(px, py, p.x0, p.y0, p.x1, p.y1, p.radius)),
+      ]
+      for (const sdf of parts) {
         const cover = 1 - smooth(-aa, aa, sdf)
         if (cover <= 0) continue
-        let sr = step.color[0]
-        let sg = step.color[1]
-        let sb = step.color[2]
-        if (sdf > -8 && sdf < 0) {
-          const rim = (1 - Math.abs(sdf) / 8) * 0.35
+        let sr = mix(SOLE_TOP[0], SOLE_BOT[0], vt)
+        let sg = mix(SOLE_TOP[1], SOLE_BOT[1], vt)
+        let sb = mix(SOLE_TOP[2], SOLE_BOT[2], vt)
+        // 顶部一道柔和高光，增加质感但不喧宾夺主
+        if (sdf > -9 && sdf < 0) {
+          const rim = (1 - Math.abs(sdf) / 9) * 0.2 * (1 - vt)
           sr = mix(sr, 255, rim)
           sg = mix(sg, 255, rim)
           sb = mix(sb, 255, rim)
@@ -161,24 +178,6 @@ function render(size, mode) {
         r = (sr * cover + r * a * (1 - cover)) / outA
         g = (sg * cover + g * a * (1 - cover)) / outA
         b = (sb * cover + b * a * (1 - cover)) / outA
-        a = outA
-      }
-
-      const goalDist = Math.hypot(px - GOAL.x, py - GOAL.y)
-      const halo = (1 - smooth(GOAL.r, GOAL.r + 120, goalDist)) * 0.35
-      if (halo > 0) {
-        const outA = halo + a * (1 - halo)
-        r = (GOAL.color[0] * halo + r * a * (1 - halo)) / outA
-        g = (GOAL.color[1] * halo + g * a * (1 - halo)) / outA
-        b = (GOAL.color[2] * halo + b * a * (1 - halo)) / outA
-        a = outA
-      }
-      const core = 1 - smooth(-aa, aa, goalDist - GOAL.r)
-      if (core > 0) {
-        const outA = core + a * (1 - core)
-        r = (GOAL.color[0] * core + r * a * (1 - core)) / outA
-        g = (GOAL.color[1] * core + g * a * (1 - core)) / outA
-        b = (GOAL.color[2] * core + b * a * (1 - core)) / outA
         a = outA
       }
 
