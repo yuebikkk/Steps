@@ -152,12 +152,12 @@ export function Tutorial({
     }
   }
 
-  // 遮罩 + 高亮框（欢迎页是整屏模态，不需要遮罩）
+  // 遮罩 + 高亮框（纯视觉，不拦截点击/滑动；欢迎页是整屏模态，不需要遮罩）
   const spotlight =
     phase !== 'welcome' && rect ? (
       <>
         <div
-          className="kb-fade pointer-events-auto fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-[1px]"
+          className="kb-fade pointer-events-none fixed inset-0 z-30 bg-slate-950/70 backdrop-blur-[1px]"
           style={{ clipPath: spotlightClip(rect, window.innerWidth, window.innerHeight) }}
           aria-hidden
         />

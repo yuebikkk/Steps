@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "跬步 · 蓝桥杯省赛冲刺打卡与进度",
+  "description": "跬步（Steps）· 多计划每日打卡与进度追踪",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
