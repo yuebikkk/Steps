@@ -1,5 +1,6 @@
-import type { ProblemStatus, TemplateState, WrongEntry } from '../types'
+import type { Plan, ProblemStatus, TemplateState, WrongEntry } from '../types'
 import { isIsoDate } from './date'
+import { parsePlan, planToRaw } from './planFormat'
 
 // 单个计划的进度（多计划模型下，备份是「计划 id → 进度」的映射）
 export interface BackupState {
@@ -12,10 +13,35 @@ export interface BackupState {
 }
 
 export const BACKUP_APP = 'kuibu'
-export const BACKUP_VERSION = 3
+export const BACKUP_VERSION = 4
 
-export function serializeBackup(byPlan: Record<string, BackupState>, exportedAt: string): string {
-  return JSON.stringify({ app: BACKUP_APP, version: BACKUP_VERSION, exportedAt, byPlan }, null, 2)
+// 备份里随进度一起保存的计划（计划体以归一化后的 Plan 形式持有，写盘时转成 raw）
+export interface BackupPlan {
+  id: string
+  enabled: boolean
+  plan: Plan
+}
+
+export function serializeBackup(
+  byPlan: Record<string, BackupState>,
+  exportedAt: string,
+  plans: BackupPlan[] = [],
+): string {
+  return JSON.stringify(
+    {
+      app: BACKUP_APP,
+      version: BACKUP_VERSION,
+      exportedAt,
+      byPlan,
+      plans: plans.map((entry) => ({
+        id: entry.id,
+        enabled: entry.enabled,
+        plan: planToRaw(entry.plan),
+      })),
+    },
+    null,
+    2,
+  )
 }
 
 const ITEM_KEY = /^\d{4}-\d{2}-\d{2}#\d+$/
@@ -116,7 +142,7 @@ function parseProgressState(source: unknown): BackupState {
 }
 
 export type ParseResult =
-  | { ok: true; byPlan: Record<string, BackupState>; exportedAt: string }
+  | { ok: true; byPlan: Record<string, BackupState>; plans: BackupPlan[]; exportedAt: string }
   | { ok: false; error: string }
 
 export function parseBackup(text: string): ParseResult {
@@ -140,14 +166,31 @@ export function parseBackup(text: string): ParseResult {
     byPlan[planId] = parseProgressState(value)
   }
 
+  // 计划体随备份一起恢复（v3 及更早的备份没有 plans 字段，按空数组处理）
+  const plans: BackupPlan[] = []
+  if (Array.isArray(raw.plans)) {
+    for (const entry of raw.plans) {
+      if (!isRecord(entry)) continue
+      const id = typeof entry.id === 'string' ? entry.id : ''
+      if (!PLAN_ID.test(id) || BAD_KEYS.has(id)) continue
+      const parsed = parsePlan(JSON.stringify(entry.plan))
+      if (!parsed.ok) continue
+      plans.push({ id, enabled: entry.enabled !== false, plan: parsed.plan })
+    }
+  }
+
   return {
     ok: true,
     exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
     byPlan,
+    plans,
   }
 }
 
-export function backupSummary(byPlan: Record<string, BackupState>): string {
+export function backupSummary(
+  byPlan: Record<string, BackupState>,
+  planCount = Object.keys(byPlan).length,
+): string {
   let days = 0
   let items = 0
   let learned = 0
@@ -158,6 +201,5 @@ export function backupSummary(byPlan: Record<string, BackupState>): string {
     learned += Object.keys(state.templates).length
     wrong += state.wrongBook.length
   }
-  const planCount = Object.keys(byPlan).length
   return `${planCount} 个计划 · 打卡 ${days} 天 · 勾选 ${items} 项 · 模板 ${learned} 个 · 错题 ${wrong} 条`
 }

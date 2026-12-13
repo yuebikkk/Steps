@@ -374,3 +374,70 @@ export function parsePlan(text: string): PlanParseResult {
   }
   return { ok: true, plan, summary: planSummary(plan) }
 }
+
+// 把归一化后的 Plan 还原成 raw kuibu-plan v1 对象，供备份写入。
+// 只输出 parsePlan 会读取的字段，派生字段（weekday/phase/seq/plannedDates/startDate…）省略，
+// 恢复时重新过一遍 parsePlan 即可再次校验并补全。
+export function planToRaw(plan: Plan): Record<string, unknown> {
+  const meta: Record<string, unknown> = {
+    title: plan.meta.title,
+    intro: plan.meta.intro,
+    examDate: plan.meta.examDate,
+    examWindow: plan.meta.examWindow,
+    generatedFrom: plan.meta.generatedFrom,
+  }
+  return {
+    app: PLAN_APP,
+    version: PLAN_VERSION,
+    meta,
+    days: plan.days.map((day) => {
+      const rawDay: Record<string, unknown> = {
+        date: day.date,
+        topic: day.topic,
+        goal: day.goal,
+        templateReview: day.templateReview,
+        templateIds: day.templateIds,
+        note: day.note,
+        items: day.items.map((item) => {
+          const rawItem: Record<string, unknown> = { title: item.title, kind: item.kind }
+          if (item.problemId != null) rawItem.problemId = item.problemId
+          if (item.code) rawItem.code = item.code
+          if (item.url) rawItem.url = item.url
+          if (item.optional) rawItem.optional = true
+          if (item.review) rawItem.review = true
+          return rawItem
+        }),
+      }
+      return rawDay
+    }),
+    phases: plan.phases.map((phase) => ({
+      name: phase.name,
+      start: phase.start,
+      end: phase.end,
+      content: phase.content,
+      acceptance: phase.acceptance,
+    })),
+    problems: plan.problems.map((problem) => ({
+      id: problem.id,
+      title: problem.title,
+      list: problem.list,
+      code: problem.code,
+      difficulty: problem.difficulty,
+      optional: problem.optional,
+      note: problem.note,
+      url: problem.url,
+      altUrl: problem.altUrl,
+    })),
+    templates: plan.templates.map((template) => ({
+      id: template.id,
+      name: template.name,
+      firstLearn: template.firstLearn,
+      requirement: template.requirement,
+    })),
+    strategy: plan.strategy.map((row) => ({
+      category: row.category,
+      point: row.point,
+      action: row.action,
+    })),
+  }
+}

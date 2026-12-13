@@ -13,6 +13,8 @@ interface PlansStore {
   plans: PlanEntry[]
   setEnabled: (id: string, enabled: boolean) => void
   addPlan: (plan: Plan) => string
+  // 备份恢复：按原 id 合并写入，已存在的 id 保持不变，返回新增条数
+  restorePlans: (entries: PlanEntry[]) => number
   removePlan: (id: string) => void
 }
 
@@ -22,7 +24,7 @@ const newId = () =>
 // 默认不带任何计划：用户导入自己的计划后才开始打卡
 export const usePlansStore = create<PlansStore>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       plans: [],
       setEnabled: (id, enabled) =>
         set((state) => ({
@@ -34,6 +36,12 @@ export const usePlansStore = create<PlansStore>()(
         const id = newId()
         set((state) => ({ plans: [...state.plans, { id, enabled: true, plan }] }))
         return id
+      },
+      restorePlans: (entries) => {
+        const existing = new Set(get().plans.map((entry) => entry.id))
+        const toAdd = entries.filter((entry) => !existing.has(entry.id))
+        if (toAdd.length > 0) set((state) => ({ plans: [...state.plans, ...toAdd] }))
+        return toAdd.length
       },
       removePlan: (id) =>
         set((state) => ({ plans: state.plans.filter((entry) => entry.id !== id) })),

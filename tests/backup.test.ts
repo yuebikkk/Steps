@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { backupSummary, parseBackup, serializeBackup, type BackupState } from '../src/lib/backup'
+import { parsePlan, planToRaw } from '../src/lib/planFormat'
+import { normalizedSample } from './helpers'
 
 const state: BackupState = {
   itemDone: { '2027-02-02#1': true },
@@ -37,10 +39,10 @@ describe('备份导出导入（按计划分开存）', () => {
     if (!result.ok) return
     expect(result.byPlan).toEqual(byPlan)
     expect(result.exportedAt).toBe('2027-02-05T10:00:00.000Z')
-    // 顶层结构：app / version 3 / byPlan
+    // 顶层结构：app / version 4 / byPlan
     const raw = JSON.parse(text)
     expect(raw.app).toBe('kuibu')
-    expect(raw.version).toBe(3)
+    expect(raw.version).toBe(4)
     expect(raw.byPlan.builtin.dayDone['2027-02-02']).toBe(true)
   })
 
@@ -140,5 +142,63 @@ describe('备份导出导入（按计划分开存）', () => {
         'p-extra': { ...emptyState, dayDone: { '2027-03-01': true }, itemDone: { '2027-03-01#0': true } },
       }),
     ).toBe('2 个计划 · 打卡 2 天 · 勾选 2 项 · 模板 1 个 · 错题 1 条')
+  })
+})
+
+describe('备份包含学习计划', () => {
+  it('planToRaw 还原的 raw 能再次通过 parsePlan 解析', () => {
+    const plan = normalizedSample()
+    const reparsed = parsePlan(JSON.stringify(planToRaw(plan)))
+    expect(reparsed.ok).toBe(true)
+    if (!reparsed.ok) return
+    expect(reparsed.plan.meta.title).toBe(plan.meta.title)
+    expect(reparsed.plan.days).toHaveLength(plan.days.length)
+    expect(reparsed.plan.problems).toHaveLength(plan.problems.length)
+    expect(reparsed.plan.templates).toHaveLength(plan.templates.length)
+  })
+
+  it('导出带计划的备份，导入后按原 id 与 enabled 恢复', () => {
+    const plan = normalizedSample()
+    const text = serializeBackup({ 'p-plan-1': state }, '2027-02-05T10:00:00.000Z', [
+      { id: 'p-plan-1', enabled: true, plan },
+      { id: 'p-plan-2', enabled: false, plan },
+    ])
+    const result = parseBackup(text)
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.byPlan['p-plan-1']).toEqual(state)
+    expect(result.plans.map((entry) => entry.id)).toEqual(['p-plan-1', 'p-plan-2'])
+    expect(result.plans[0].enabled).toBe(true)
+    expect(result.plans[1].enabled).toBe(false)
+    expect(result.plans[0].plan.meta.title).toBe(plan.meta.title)
+  })
+
+  it('v3 旧备份（无 plans 字段）仍可导入，plans 为空', () => {
+    const result = parseBackup(
+      JSON.stringify({ app: 'kuibu', version: 3, byPlan: { builtin: state } }),
+    )
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.plans).toEqual([])
+    expect(result.byPlan.builtin).toEqual(state)
+  })
+
+  it('非法 id 与坏计划体被跳过，不影响合法计划恢复', () => {
+    const plan = normalizedSample()
+    const result = parseBackup(
+      JSON.stringify({
+        app: 'kuibu',
+        version: 4,
+        byPlan: { 'p-ok': state },
+        plans: [
+          { id: 'p-ok', enabled: true, plan: planToRaw(plan) },
+          { id: '', enabled: true, plan: planToRaw(plan) },
+          { id: 'p-bad', enabled: true, plan: { notAPlan: true } },
+        ],
+      }),
+    )
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.plans.map((entry) => entry.id)).toEqual(['p-ok'])
   })
 })

@@ -364,9 +364,10 @@ describe('界面交互', () => {
     expect(optionTexts).toEqual(['14 天 Python 数据分析入门', '7 天阅读计划'])
   })
 
-  it('导入备份先给覆盖确认，确认后进度被替换', async () => {
-    const { scope } = await mountApp()
+  it('导入备份先给覆盖确认，确认后计划与进度都被恢复', async () => {
+    const { scope, usePlansStore } = await mountApp()
     const { serializeBackup } = await import('../src/lib/backup')
+    const { normalizedSample } = await import('./helpers')
     await click(byText(scope, '进度'))
     await click(byText(scope, '设置'))
 
@@ -380,14 +381,21 @@ describe('界面交互', () => {
         wrongBook: [],
       },
     }
-    await pickFile('选择备份文件', serializeBackup(fixture, '2027-02-04T09:00:00.000Z'), 'kuibu-backup.json')
+    await pickFile(
+      '选择备份文件',
+      serializeBackup(fixture, '2027-02-04T09:00:00.000Z', [
+        { id: 'p-fix', enabled: true, plan: normalizedSample() },
+      ]),
+      'kuibu-backup.json',
+    )
 
-    expect(scope.textContent).toContain('导入会覆盖当前进度')
+    expect(scope.textContent).toContain('导入会恢复备份中的计划，并覆盖当前进度')
     expect(scope.textContent).toContain('1 个计划')
     expect(scope.textContent).toContain('打卡 1 天')
 
     await click(byText(scope, '确认导入'))
     expect(saved().state.byPlan).toEqual(fixture)
+    expect(usePlansStore.getState().plans.map((entry) => entry.id)).toContain('p-fix')
     expect(scope.textContent).toContain('已导入')
   })
 

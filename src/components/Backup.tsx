@@ -2,9 +2,10 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Download, Upload } from 'lucide-react'
 import { todayIso } from '../lib/date'
-import { backupSummary, parseBackup, serializeBackup, type BackupState } from '../lib/backup'
+import { backupSummary, parseBackup, serializeBackup, type BackupPlan, type BackupState } from '../lib/backup'
 import { applyReminder, formatTime, remindersSupported, type ReminderSettings } from '../lib/reminder'
 import { useProgress, type Celebration } from '../store/useProgress'
+import { allPlanEntries, usePlansStore } from '../store/usePlan'
 import { PlanManager } from './PlanManager'
 import { Fireworks } from './Fireworks'
 import { Trophy } from './Trophy'
@@ -18,6 +19,7 @@ const CELEBRATIONS: { key: Celebration; label: string; hint: string }[] = [
 
 interface Pending {
   byPlan: Record<string, BackupState>
+  plans: BackupPlan[]
   exportedAt: string
   summary: string
 }
@@ -33,6 +35,7 @@ export function Backup() {
   const setTheme = useProgress((s) => s.setTheme)
   const setCelebration = useProgress((s) => s.setCelebration)
   const setReminder = useProgress((s) => s.setReminder)
+  const restorePlans = usePlansStore((s) => s.restorePlans)
 
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState<Pending | null>(null)
@@ -40,7 +43,7 @@ export function Backup() {
 
   const exportBackup = async () => {
     const exportedAt = new Date().toISOString()
-    const text = serializeBackup(byPlan, exportedAt)
+    const text = serializeBackup(byPlan, exportedAt, allPlanEntries())
     const name = `kuibu-backup-${todayIso()}.json`
     try {
       if (Capacitor.isNativePlatform()) {
@@ -84,17 +87,26 @@ export function Backup() {
     }
     setPending({
       byPlan: result.byPlan,
+      plans: result.plans,
       exportedAt: result.exportedAt,
-      summary: backupSummary(result.byPlan),
+      summary: backupSummary(
+        result.byPlan,
+        result.plans.length > 0 ? result.plans.length : Object.keys(result.byPlan).length,
+      ),
     })
     setMessage('')
   }
 
   const confirmImport = () => {
     if (!pending) return
+    const added = restorePlans(pending.plans)
     replaceByPlan(pending.byPlan)
     setPending(null)
-    setMessage('已导入，进度已覆盖为备份内容')
+    setMessage(
+      added > 0
+        ? `已导入：恢复 ${added} 个计划，进度已覆盖为备份内容`
+        : '已导入，进度已覆盖为备份内容',
+    )
   }
 
   const updateReminder = async (patch: Partial<ReminderSettings>) => {
@@ -111,7 +123,7 @@ export function Backup() {
       <section className="mt-4 rounded-3xl bg-slate-900/80 p-4 ring-1 ring-white/5">
         <p className="text-xs font-medium text-slate-400">备份与恢复</p>
         <p className="mt-1.5 text-[11px] leading-4 text-slate-500">
-          进度存在本机 WebView 里，卸载或清数据会丢。定期导出一份 JSON 存到微信收藏/网盘，换机或重装后导入即可。
+          计划和进度都存在本机 WebView 里，卸载或清数据会丢。导出的备份同时包含学习计划与打卡进度，存到微信收藏/网盘，换机或重装后导入即可一并恢复。
         </p>
         <p className="mt-2 text-xs text-slate-400">
           上次备份：{lastBackupAt ? lastBackupAt.slice(0, 16).replace('T', ' ') : '还没有备份过'}
@@ -145,7 +157,7 @@ export function Backup() {
 
         {pending ? (
           <div className="mt-3 rounded-2xl bg-amber-500/10 px-3.5 py-3 ring-1 ring-amber-500/25">
-            <p className="text-sm text-amber-200">导入会覆盖当前进度</p>
+            <p className="text-sm text-amber-200">导入会恢复备份中的计划，并覆盖当前进度</p>
             <p className="mt-1 text-[11px] leading-4 text-amber-200/80">{pending.summary}</p>
             {pending.exportedAt ? (
               <p className="mt-0.5 text-[11px] text-amber-200/60">
