@@ -37,7 +37,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh bg-slate-950 text-slate-100">
-      <main className="pb-24" data-tour="page">
+      <main className="pb-24">
         {tab === 'today' ? <Today /> : null}
         {tab === 'calendar' ? <Calendar focusDate={focusDate} /> : null}
         {tab === 'problems' ? <Problems /> : null}

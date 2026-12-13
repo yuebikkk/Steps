@@ -170,7 +170,7 @@ export function PlanManager() {
         ))}
       </div>
 
-      <div className="mt-3 flex gap-2" data-tour="import-actions">
+      <div className="mt-3 flex gap-2">
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
@@ -192,7 +192,6 @@ export function PlanManager() {
           type="file"
           accept="application/json,.json"
           aria-label="选择计划文件"
-          data-tour="import-input"
           onChange={(event) => void onFile(event)}
           className="hidden"
         />
