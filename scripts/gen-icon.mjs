@@ -68,6 +68,9 @@ const SVG_ROUND = svg(`
 const SVG_FOREGROUND = svg(icon)
 const SVG_BACKGROUND = svg(backdrop)
 
+// iOS：满幅方形，不预切圆角（系统会自己套遮罩），四角必须不透明
+const SVG_IOS = svg(`${backdrop}${icon}`)
+
 function raster(markup, size) {
   const resvg = new Resvg(markup, { fitTo: { mode: 'width', value: size } })
   return Buffer.from(resvg.render().asPng())
@@ -90,6 +93,13 @@ const ADAPTIVE_XML = `<?xml version="1.0" encoding="utf-8"?>
 
 writeFileSync(join(ROOT, 'app-icon.png'), raster(SVG_LEGACY, 1024))
 console.log('已生成 app-icon.png (1024x1024)')
+
+// iOS AppIcon（单张 1024，满幅方形）
+const IOS_ICON_DIR = join(ROOT, 'ios', 'App', 'App', 'Assets.xcassets', 'AppIcon.appiconset')
+if (existsSync(IOS_ICON_DIR)) {
+  writeFileSync(join(IOS_ICON_DIR, 'AppIcon-512@2x.png'), raster(SVG_IOS, 1024))
+  console.log('已生成 iOS AppIcon-512@2x.png (1024x1024)')
+}
 
 if (!existsSync(RES)) {
   console.log('未找到 ' + RES + '，先执行 npx cap add android 再生成 mipmap')

@@ -20,7 +20,7 @@
 
 | 层 | 选型 |
 | --- | --- |
-| 容器 | [Capacitor](https://capacitorjs.com/) 8（Android） |
+| 容器 | [Capacitor](https://capacitorjs.com/) 8（Android / iOS） |
 | 前端 | React 18 + TypeScript 5.9 + Vite 8 |
 | 样式 | Tailwind CSS 4 |
 | 状态 | zustand 5（`persist` 持久化到 localStorage） |
@@ -54,6 +54,26 @@ npm run apk:debug    # debug 包
 - 签名配置 `android/keystore.properties` 与对应的 `.jks` 密钥库。
 
 > 签名密钥（`*.jks`、`android/keystore.properties`、`android/local.properties`）已在 `.gitignore` 中排除，请勿提交。升级安装时必须沿用同一把签名钥匙，否则会因签名不一致而无法覆盖安装、丢失本地打卡数据。
+
+## 打包 iOS
+
+iOS 工程在 `ios/`（Capacitor 8 + Swift Package Manager）。**编译必须在 macOS + Xcode 上进行**，Windows 只能生成工程、无法构建。图标由 `npm run icons` 一并产出 iOS 版（`ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png`，满幅方形，圆角交给系统裁切）。
+
+云端构建走 GitHub Actions（[`.github/workflows/build-ios.yml`](.github/workflows/build-ios.yml)，`macos-14` runner），push `v*` tag 或手动触发：
+
+- **未配签名 Secrets**：产出模拟器构建（artifact `kuibu-ios-simulator`），仅用于验证能正常编译，**不能装到真机**。
+- **配了签名 Secrets**：archive 并导出 `.ipa`（artifact `kuibu-ios-ipa`），可走 ad-hoc / TestFlight 安装到真机。
+
+真机分发需要 Apple Developer 账号（$99/年），并配置以下 Secrets：
+
+| Secret | 说明 |
+| --- | --- |
+| `IOS_CERTIFICATE_BASE64` | 发布证书 `.p12` 的 base64 |
+| `IOS_CERTIFICATE_PASSWORD` | `.p12` 的口令 |
+| `IOS_PROVISION_PROFILE_BASE64` | 描述文件 `.mobileprovision` 的 base64 |
+| `IOS_TEAM_ID` | Apple 开发者 Team ID |
+
+> iOS 与 Android 不同，没有「打个包发给手机直接装」的免费方式：真机安装必须由 Apple 证书签名（免费 Apple ID + Xcode 也能装到自己设备，但 7 天过期需重签，且仍需一台 Mac）。
 
 ## 用 AI 生成你自己的计划
 
